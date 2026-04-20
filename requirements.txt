@@ -1,0 +1,6 @@
+streamlit
+opencv-python
+mediapipe==0.10.9
+pandas
+altair
+google-generativeai
