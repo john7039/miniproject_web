@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Posture Guard - 개인화 자세 모니터링</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <!-- Privacy Banner -->
+    <div id="privacy-banner" class="privacy-banner">
+      <div class="privacy-content">
+        <span class="icon">🛡️</span>
+        <p><strong>안심하세요!</strong> 모든 모니터링 분석은 브라우저(기기) 내에서만 안전하게 처리되며, 영상이나 기록은 절대 서버로 전송되지 않습니다.</p>
+        <button id="close-privacy-btn" class="close-btn">&times;</button>
+      </div>
+    </div>
+
+    <div class="glass-container global-layout">
+      <!-- Sidebar / Navigation -->
+      <aside class="sidebar glass-panel">
+        <h1 class="logo">🧘 Posture Guard</h1>
+        
+        <nav class="tabs">
+          <button class="tab-btn active" data-target="view-monitor">👀 실시간 자세 교정</button>
+          <button class="tab-btn" data-target="view-history">📅 누적 기록 조회</button>
+        </nav>
+
+        <!-- 모드 설정 제거됨 -->
+        <hr class="divider" />
+
+        <div class="ai-settings">
+          <h3>🔑 AI PT 설정 (선택사항)</h3>
+          <p class="caption">Gemini API 키를 입력하면 세션 종료 시 맞춤형 AI 피드백을 받을 수 있습니다.</p>
+          <input type="password" id="gemini-key" placeholder="API Key 입력" class="glass-input">
+        </div>
+
+        <button id="btn-start" class="btn primary-btn pulse-anim">▶️ 자세 교정 시작</button>
+        <button id="btn-stop" class="btn danger-btn hidden">⏹️ 교정 종료 및 리포트</button>
+
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="main-content">
+        
+        <!-- View: Real-time Monitor -->
+        <section id="view-monitor" class="view active-view">
+          <header class="view-header">
+            <h2>실시간 자세 교정 카메라 & 피드백</h2>
+            <div id="status-chip" class="status-chip offline">오프라인</div>
+          </header>
+
+          <!-- 튜토리얼 오버레이 -->
+          <div id="tutorial-overlay" class="overlay hidden">
+            <div class="glass-panel tutorial-card">
+              <h2>영점 조절 중...</h2>
+              <div class="spinner"></div>
+              <p>바른 자세를 유지하고 정면을 바라보세요!</p>
+              <h3 id="tutorial-countdown">5</h3>
+            </div>
+          </div>
+
+          <!-- 세션 즉각 결과 리포트 모달 -->
+          <div id="result-overlay" class="overlay hidden">
+            <div class="glass-panel" style="width: 80%; max-width: 800px; padding: 40px; text-align: center; max-height: 90vh; overflow-y: auto;">
+              <h2 style="margin-bottom: 24px;">📊 자세 교정 완료 리포트</h2>
+              
+              <div class="stats-grid">
+                <div class="stat-card glass-panel">
+                  <h4>자세 무너짐 횟수</h4>
+                  <p id="modal-bad-count">0</p>
+                </div>
+                <div class="stat-card glass-panel">
+                  <h4>주요 불량 자세</h4>
+                  <p id="modal-main-warning">-</p>
+                </div>
+              </div>
+
+              <div class="feedback-card glass-panel mt-4" style="text-align: left;">
+                <h3>💡 맞춤형 짧은 피드백</h3>
+                <div id="modal-static-feedback" class="static-feedback"></div>
+                
+                <div class="ai-feedback-section mt-4">
+                  <button id="modal-btn-ai-feedback" class="btn secondary-btn hidden" style="width: 100%;">🤖 종합 데이터로 AI PT 피드백 받기</button>
+                  <div id="modal-ai-loading" class="hidden" style="text-align: center; margin-top: 10px;">트레이너 AI가 데이터를 분석하고 있습니다... 💪</div>
+                  <div id="modal-ai-result" class="ai-result hidden"></div>
+                </div>
+              </div>
+
+              <button id="close-result-btn" class="btn primary-btn" style="margin-top: 30px; width: 100%;">확인 완료 (닫기)</button>
+            </div>
+          </div>
+
+          <div class="monitor-grid">
+            <!-- Camera Vision -->
+            <div class="camera-wrapper glass-panel">
+              <video id="webcam" autoplay playsinline></video>
+              <canvas id="output_canvas"></canvas>
+            </div>
+
+            <!-- Feedback & Character -->
+            <div class="feedback-wrapper glass-panel">
+              <div class="character-area">
+                <div id="character" class="character happy"></div>
+                <h3 id="character-msg">시작 대기 중입니다.</h3>
+              </div>
+              <div id="warnings-container" class="warnings-list">
+                <!-- Warnings injected here -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Report/History -->
+        <section id="view-history" class="view hidden">
+          <header class="view-header">
+            <h2>리포트 & 과거 누적 기록</h2>
+            <div style="display: flex; gap: 10px;">
+              <input type="file" id="import-file" accept=".json" class="hidden">
+              <button id="btn-import" class="btn secondary-btn" style="padding: 8px 12px; font-size: 0.9rem;">📂 데이터 불러오기</button>
+              <button id="btn-export" class="btn secondary-btn" style="padding: 8px 12px; font-size: 0.9rem;">💾 백업 (내보내기)</button>
+            </div>
+          </header>
+
+          <!-- 대시보드 오버뷰 -->
+          <div class="dashboard-grid glass-panel" style="margin-bottom: 24px; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="dashboard-card" style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px;">
+              <h3 style="margin-bottom: 15px; font-size: 1.1rem;">🌱 최근 나의 자세 잔디 (30일)</h3>
+              <div id="heatmap-container" class="heatmap-grid" style="display: flex; flex-wrap: wrap; gap: 5px;"></div>
+              <div class="heatmap-legend" style="display: flex; align-items: center; gap: 5px; margin-top: 15px; font-size: 0.8rem; justify-content: flex-end;">
+                <span>바름</span>
+                <div class="heatmap-cell level-0" style="width: 12px; height: 12px; border-radius: 3px; background: rgba(255,255,255,0.1);"></div>
+                <div class="heatmap-cell level-1" style="width: 12px; height: 12px; border-radius: 3px; background: rgba(16, 185, 129, 0.4);"></div>
+                <div class="heatmap-cell level-2" style="width: 12px; height: 12px; border-radius: 3px; background: rgba(245, 158, 11, 0.6);"></div>
+                <div class="heatmap-cell level-3" style="width: 12px; height: 12px; border-radius: 3px; background: rgba(239, 68, 68, 0.8);"></div>
+                <span>위험</span>
+              </div>
+            </div>
+
+            <div class="dashboard-card" style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; position: relative;">
+              <h3 style="margin-bottom: 15px; font-size: 1.1rem;">📈 최근 불량 자세 점유율 (%)</h3>
+              <div style="height: 160px; position: relative; width: 100%;">
+                <canvas id="trend-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom: 15px; font-size: 1.2rem;">🔍 개별 세션 상세 리포트 검색</h3>
+          <div class="glass-panel history-controls" style="display: flex; gap: 10px; align-items: center;">
+            <select id="history-select" class="glass-input" style="flex: 1;">
+              <option value="">조회할 세션을 선택하세요</option>
+            </select>
+            <button id="btn-delete-session" class="btn danger-btn hidden" style="padding: 10px; margin-top: 0; min-width: 100px;">🗑️ 기록 삭제</button>
+          </div>
+
+          <div id="report-content" class="report-content hidden">
+            <div class="stats-grid">
+              <!-- 측정 모드 제거됨 -->
+              <div class="stat-card glass-panel">
+                <h4>자세 무너짐 횟수</h4>
+                <p id="rep-bad-count">0</p>
+              </div>
+              <div class="stat-card glass-panel">
+                <h4>주요 불량 자세</h4>
+                <p id="rep-main-warning">-</p>
+              </div>
+            </div>
+
+            <div class="feedback-card glass-panel mt-4">
+              <h3>💡 맞춤형 자세 교정 피드백</h3>
+              <div id="static-feedback" class="static-feedback">
+                <!-- Static feedback injected here -->
+              </div>
+              
+              <div class="ai-feedback-section mt-4">
+                <button id="btn-ai-feedback" class="btn secondary-btn hidden">🤖 이 기록으로 AI PT 피드백 다시 받기</button>
+                <div id="ai-loading" class="hidden">트레이너 AI가 데이터를 분석하고 있습니다... 💪</div>
+                <div id="ai-result" class="ai-result hidden"></div>
+              </div>
+            </div>
+            
+            <div class="capture-section mt-4" style="text-align: right;">
+              <button id="btn-capture-report" class="btn primary-btn" style="padding: 10px 15px; font-size: 0.95rem;">📸 리포트 캡처 스크린샷 이미지 저장하기</button>
+            </div>
+          </div>
+
+          <div id="history-empty" class="empty-state">
+            <p>기록된 세션이 없습니다. 자세 교정을 시작해보세요!</p>
+          </div>
+        </section>
+        
+      </main>
+    </div>
+
+    <!-- Import logic -->
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

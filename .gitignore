@@ -11,3 +11,7 @@ venv/
 # Data files
 data/*.csv
 *.csv
+
+# Node JS
+node_modules/
+dist/
