@@ -1,19 +1,73 @@
-# Posture Monitoring Tool
+# 🐢 Posture Guard - 자세 교정 도우미
 
-A personalized posture monitoring tool built with Python, Streamlit, OpenCV, and MediaPipe. 
-This tool helps prevent text neck (turtle neck) syndrome and improve focus by providing real-time posture analysis, calibration, visual feedback, and a historical data dashboard.
+컴퓨터 앞에 오래 앉아 일하다 보면 어느새 목이 앞으로 쏠리고, 허리가 굽어지기 쉽죠.  
+**Posture Guard**는 웹캠 하나로 실시간으로 여러분의 자세를 분석해 경고를 보내주고, 장기적인 자세 개선 추이를 한눈에 보여주는 **개인화 자세 교정 웹 애플리케이션**입니다.
 
-## Installation
+> 📌 모든 카메라 데이터는 여러분의 **기기 내에서만 처리**됩니다. 어떠한 영상도 서버로 전송되지 않습니다.
 
-1. Clone this repository
-2. Install the necessary dependencies:
+---
+
+## ✨ 주요 기능
+
+| 기능 | 설명 |
+|---|---|
+| 🎥 **실시간 자세 분석** | MediaPipe AI로 거북목, 모니터 밀착, 어깨 비대칭을 실시간 감지 |
+| 📏 **영점 교정** | 시작 전 5초간 나만의 기준 자세를 학습해 개인 맞춤 판단 |
+| 🐢 **캐릭터 피드백** | 귀여운 거북이 캐릭터가 자세 상태를 직관적으로 표현 |
+| 📊 **즉각 리포트 모달** | 교정 종료 시 세션 결과와 맞춤형 피드백을 즉시 팝업으로 확인 |
+| 🤖 **AI PT 피드백** | Gemini API 키 입력 시 AI 트레이너의 심층 자세 분석 가이드 제공 |
+| 🌱 **자세 잔디 (Heatmap)** | 최근 30일간 자세 기록을 깃허브 스타일 캘린더로 시각화 |
+| 📈 **추이 차트** | 주간 불량 자세 점유율 변화를 꺾은선 그래프로 확인 |
+| 💾 **데이터 백업/복원** | 모든 기록을 JSON 파일로 내보내거나 불러오기 가능 |
+| 📸 **리포트 스크린샷** | 리포트 화면을 PNG 이미지로 바로 저장 |
+| 🗑️ **기록 삭제** | 개별 세션 데이터를 선택 삭제 가능 |
+
+---
+
+## 🚀 실행 방법
+
+### 사전 준비물
+- [Node.js](https://nodejs.org/) (v18 이상 권장)
+- 웹캠이 연결된 PC
+- 인터넷 연결 (MediaPipe AI 모델 로딩에 필요)
+
+### 설치 및 실행
+
 ```bash
-pip install -r requirements.txt
+# 1. 저장소 클론
+git clone https://github.com/john7039/miniproject_web.git
+cd miniproject_web
+
+# 2. 패키지 설치
+npm install
+
+# 3. 개발 서버 시작
+npm run dev
 ```
 
-## Usage
-
-Run the web application using Streamlit:
-```bash
-streamlit run app.py
+브라우저에서 아래 주소를 열면 바로 실행됩니다:
 ```
+http://localhost:5173
+```
+
+---
+
+## 📖 사용 방법
+
+1. **카메라 권한 허용** — 처음 실행 시 브라우저의 카메라 접근 요청을 허용하세요.
+2. **자세 잡기** — 바른 자세로 정면을 바라보고 **`자세 교정 시작`** 버튼을 클릭하세요.
+3. **영점 조절** — 5초 카운트다운 동안 기준 자세를 잡아주세요.
+4. **실시간 교정** — 화면 속 거북이가 자세 상태를 알려줍니다. 빨간 경고가 뜨면 자세를 바로잡으세요.
+5. **리포트 확인** — **`교정 중지 및 리포트`** 버튼을 누르면 결과 팝업이 바로 뜹니다.
+6. **누적 기록 확인** — 좌측 탭의 **`누적 기록 조회`** 에서 잔디 캘린더와 추이 차트를 확인하세요.
+
+---
+
+## 🛠️ 기술 스택
+
+- **Frontend**: Vanilla JavaScript, HTML5, CSS3
+- **AI / 자세 추적**: [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (Google)
+- **차트**: [Chart.js](https://www.chartjs.org/)
+- **리포트 캡처**: [html2canvas](https://html2canvas.hertzen.com/)
+- **빌드 툴**: [Vite](https://vitejs.dev/)
+- **AI 피드백 (선택)**: Google Gemini API
